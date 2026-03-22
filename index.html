@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Giảng: Các Phép Tính Với Số Thập Phân</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+        :root {
+            --bg-color: #2c3e50;
+            --slide-bg: #ffffff;
+            --primary: #2980b9;
+            --secondary: #8e44ad;
+            --success: #27ae60;
+            --danger: #c0392b;
+            --text-main: #2c3e50;
+            --notebook-bg: #fffde7;
+            --notebook-border: #fbc02d;
+            --example-bg: #e3f2fd;
+            --example-border: #42a5f5;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 2vh 2vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Khung Trình Chiếu */
+        .presentation-container {
+            background: var(--slide-bg);
+            width: 100%;
+            max-width: 1600px;
+            height: 96vh;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Nội dung Slide */
+        .slides-wrapper {
+            flex-grow: 1;
+            position: relative;
+            overflow-y: auto;
+            padding: 40px 60px;
+        }
+
+        .slide {
+            display: none;
+            flex-direction: column;
+            animation: fadeIn 0.4s ease-out forwards;
+            height: 100%;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* Tiêu đề Slide */
+        .slide-title {
+            font-size: 3.5rem;
+            color: #c0392b;
+            text-align: center;
+            margin: 0 0 40px 0;
+            padding-bottom: 20px;
+            border-bottom: 5px solid #f1c40f;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Khung Ghi Tập & Ví Dụ */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 50px;
+        }
+
+        .content-box {
+            border-radius: 15px;
+            padding: 40px 50px;
+            position: relative;
+        }
+
+        .notebook-box {
+            background-color: var(--notebook-bg);
+            border: 5px solid var(--notebook-border);
+            box-shadow: 8px 8px 0px var(--notebook-border);
+        }
+
+        .example-box {
+            background-color: var(--example-bg);
+            border: 5px solid var(--example-border);
+            box-shadow: 8px 8px 0px var(--example-border);
+        }
+
+        .box-badge {
+            position: absolute;
+            top: -28px;
+            left: 50px;
+            padding: 10px 30px;
+            font-size: 1.8rem;
+            font-weight: 900;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            text-transform: uppercase;
+        }
+
+        .notebook-badge {
+            background-color: var(--notebook-border);
+            color: #333;
+        }
+
+        .example-badge {
+            background-color: var(--example-border);
+            color: white;
+        }
+
+        /* Định dạng Text */
+        .notebook-box ul {
+            font-size: 2.6rem;
+            color: var(--text-main);
+            line-height: 1.8;
+            margin: 0;
+            padding-left: 40px;
+        }
+
+        .notebook-box li {
+            margin-bottom: 20px;
+        }
+
+        .notebook-box strong {
+            color: #d35400;
+        }
+
+        /* Phần Ví dụ */
+        .example-item {
+            display: flex;
+            align-items: center;
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: #1565c0;
+            margin-top: 30px;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .answer-input {
+            font-size: 3.5rem;
+            padding: 10px 15px;
+            width: 250px;
+            text-align: center;
+            border: 4px solid #90caf9;
+            border-radius: 12px;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 900;
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .answer-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(41, 128, 185, 0.3);
+        }
+
+        .answer-input.correct {
+            background-color: #e8f5e9;
+            border-color: var(--success);
+            color: #2e7d32;
+        }
+
+        .answer-input.wrong {
+            background-color: #ffebee;
+            border-color: var(--danger);
+            color: #c62828;
+            animation: shake 0.4s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25%, 75% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+        }
+
+        /* Nút chức năng */
+        .btn-action {
+            font-size: 1.8rem;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 900;
+            color: white;
+            transition: transform 0.2s, filter 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.1);
+        }
+
+        .btn-check { background-color: var(--success); }
+        .btn-show { background-color: var(--secondary); }
+
+        /* Thanh Điều Hướng Dưới Cùng */
+        .nav-controls {
+            background-color: #ecf0f1;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 3px solid #bdc3c7;
+        }
+
+        .nav-btn {
+            font-size: 2.2rem;
+            padding: 15px 40px;
+            background-color: var(--text-main);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 900;
+            transition: background 0.3s;
+        }
+
+        .nav-btn:hover { background-color: #1a252f; }
+        .nav-btn:disabled { background-color: #95a5a6; cursor: not-allowed; transform: none; }
+
+        .slide-indicator {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #7f8c8d;
+            background: white;
+            padding: 10px 30px;
+            border-radius: 50px;
+            box-shadow: inset 0 3px 6px rgba(0,0,0,0.1);
+        }
+
+        /* Hỗ trợ hiển thị trên màn nhỏ hơn chút */
+        @media (max-width: 1200px) {
+            .slide-title { font-size: 2.8rem; }
+            .notebook-box ul { font-size: 2rem; }
+            .example-item { font-size: 2.8rem; }
+            .answer-input { font-size: 2.8rem; width: 200px; }
+            .btn-action { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="presentation-container">
+    
+    <!-- VÙNG CHỨA CÁC SLIDE -->
+    <div class="slides-wrapper">
+
+        <!-- TRANG 1: CỘNG TRỪ -->
+        <div class="slide active" id="slide-1">
+            <h2 class="slide-title">1. Cộng & Trừ Số Thập Phân</h2>
+            <div class="content-grid">
+                
+                <div class="content-box notebook-box">
+                    <div class="box-badge notebook-badge">📝 Ghi vào tập</div>
+                    <ul>
+                        <li><strong>Cộng cùng dấu:</strong> Cộng hai phần giá trị tuyệt đối, giữ nguyên dấu chung.</li>
+                        <li><strong>Cộng khác dấu:</strong> Lấy phần lớn trừ phần bé, đặt dấu của số có phần lớn hơn lên trước.</li>
+                        <li><strong>Phép trừ:</strong> Trừ đi một số là <strong>cộng với số đối</strong> của số đó.</li>
+                    </ul>
+                </div>
+
+                <div class="content-box example-box">
+                    <div class="box-badge example-badge">💡 Ví dụ minh họa</div>
+                    
+                    <div class="example-item">
+                        <span>a) (-3,5) + (-2,5) =</span>
+                        <input type="text" inputmode="decimal" id="ex1_1" class="answer-input" autocomplete="off" onkeypress="handleEnter(event, 'ex1_1', -6)">
+                        <button class="btn-action btn-check" onclick="checkAns('ex1_1', -6)">✔️ Kiểm tra</button>
+                        <button class="btn-action btn-show" onclick="showAns('ex1_1', '-6,0')">👁️ Hiện Đ.Án</button>
+                    </div>
+
+                    <div class="example-item">
+                        <span>b) 7,2 - (-2,8) =</span>
+                        <input type="text" inputmode="decimal" id="ex1_2" class="answer-input" autocomplete="off" onkeypress="handleEnter(event, 'ex1_2', 10)">
+                        <button class="btn-action btn-check" onclick="checkAns('ex1_2', 10)">✔️ Kiểm tra</button>
+                        <button class="btn-action btn-show" onclick="showAns('ex1_2', '10,0')">👁️ Hiện Đ.Án</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TRANG 2: NHÂN CHIA -->
+        <div class="slide" id="slide-2">
+            <h2 class="slide-title">2. Nhân & Chia Số Thập Phân</h2>
+            <div class="content-grid">
+                
+                <div class="content-box notebook-box">
+                    <div class="box-badge notebook-badge">📝 Ghi vào tập</div>
+                    <ul>
+                        <li>Thực hiện nhân, chia giống như số tự nhiên (nhớ đặt dấu phẩy).</li>
+                        <li>Nhân/Chia <strong>Cùng dấu</strong> ➔ Kết quả mang dấu <strong>DƯƠNG (+)</strong>.</li>
+                        <li>Nhân/Chia <strong>Khác dấu</strong> ➔ Kết quả mang dấu <strong>ÂM (-)</strong>.</li>
+                    </ul>
+                </div>
+
+                <div class="content-box example-box">
+                    <div class="box-badge example-badge">💡 Ví dụ minh họa</div>
+                    
+                    <div class="example-item">
+                        <span>a) (-1,5) × 4 =</span>
+                        <input type="text" inputmode="decimal" id="ex2_1" class="answer-input" autocomplete="off" onkeypress="handleEnter(event, 'ex2_1', -6)">
+                        <button class="btn-action btn-check" onclick="checkAns('ex2_1', -6)">✔️ Kiểm tra</button>
+                        <button class="btn-action btn-show" onclick="showAns('ex2_1', '-6,0')">👁️ Hiện Đ.Án</button>
+                    </div>
+
+                    <div class="example-item">
+                        <span>b) (-12,5) : (-2,5) =</span>
+                        <input type="text" inputmode="decimal" id="ex2_2" class="answer-input" autocomplete="off" onkeypress="handleEnter(event, 'ex2_2', 5)">
+                        <button class="btn-action btn-check" onclick="checkAns('ex2_2', 5)">✔️ Kiểm tra</button>
+                        <button class="btn-action btn-show" onclick="showAns('ex2_2', '5,0')">👁️ Hiện Đ.Án</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TRANG 3: TÍNH CHẤT -->
+        <div class="slide" id="slide-3">
+            <h2 class="slide-title">3. Tính Chất Các Phép Tính</h2>
+            <div class="content-grid">
+                
+                <div class="content-box notebook-box">
+                    <div class="box-badge notebook-badge">📝 Ghi vào tập</div>
+                    <ul>
+                        <li><strong>Giao hoán:</strong> <i>a</i> + <i>b</i> = <i>b</i> + <i>a</i> &nbsp;&nbsp; ; &nbsp;&nbsp; <i>a</i> × <i>b</i> = <i>b</i> × <i>a</i></li>
+                        <li><strong>Kết hợp:</strong> (<i>a</i> + <i>b</i>) + <i>c</i> = <i>a</i> + (<i>b</i> + <i>c</i>)</li>
+                        <li><strong>Phân phối:</strong> <i>a</i> × (<i>b</i> + <i>c</i>) = <i>a</i> × <i>b</i> + <i>a</i> × <i>c</i></li>
+                        <li style="color: #7f8c8d; font-style: italic;">* Mẹo: Vận dụng tính chất để nhóm các số, tính nhẩm nhanh.</li>
+                    </ul>
+                </div>
+
+                <div class="content-box example-box">
+                    <div class="box-badge example-badge">💡 Ví dụ minh họa</div>
+                    <div style="font-size: 2.2rem; color: #555; margin-bottom: 10px;"><em>Tính hợp lí biểu thức sau:</em></div>
+                    
+                    <div class="example-item">
+                        <span>2,5 × (-4,7) × 4 =</span>
+                        <input type="text" inputmode="decimal" id="ex3_1" class="answer-input" autocomplete="off" onkeypress="handleEnter(event, 'ex3_1', -47)">
+                        <button class="btn-action btn-check" onclick="checkAns('ex3_1', -47)">✔️ Kiểm tra</button>
+                        <button class="btn-action btn-show" onclick="showAns('ex3_1', '-47,0')">👁️ Hiện Đ.Án</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TRANG 4: DẤU NGOẶC -->
+        <div class="slide" id="slide-4">
+            <h2 class="slide-title">4. Quy Tắc Dấu Ngoặc</h2>
+            <div class="content-grid">
+                
+                <div class="content-box notebook-box">
+                    <div class="box-badge notebook-badge">📝 Ghi vào tập</div>
+                    <ul>
+                        <li>Khi bỏ dấu ngoặc có dấu <strong>(+)</strong> đằng trước:<br> ➔ <strong>Giữ nguyên</strong> dấu của các số hạng.</li>
+                        <li>Khi bỏ dấu ngoặc có dấu <strong>(-)</strong> đằng trước:<br> ➔ <strong>Đổi dấu</strong> tất cả các số hạng trong ngoặc (+ thành -, - thành +).</li>
+                    </ul>
+                </div>
+
+                <div class="content-box example-box">
+                    <div class="box-badge example-badge">💡 Ví dụ minh họa</div>
+                    <div style="font-size: 2.2rem; color: #555; margin-bottom: 10px;"><em>Bỏ ngoặc rồi tính kết quả:</em></div>
+                    
+                    <div class="example-item">
+                        <span>15,5 - (5,5 + 3,0) =</span>
+                        <input type="text" inputmode="decimal" id="ex4_1" class="answer-input" autocomplete="off" onkeypress="handleEnter(event, 'ex4_1', 7)">
+                        <button class="btn-action btn-check" onclick="checkAns('ex4_1', 7)">✔️ Kiểm tra</button>
+                        <button class="btn-action btn-show" onclick="showAns('ex4_1', '7,0')">👁️ Hiện Đ.Án</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- THANH ĐIỀU HƯỚNG DƯỚI CÙNG -->
+    <div class="nav-controls">
+        <button class="nav-btn" id="btn-prev" onclick="prevSlide()">⬅️ Trang Trước</button>
+        <div class="slide-indicator" id="slide-indicator">1 / 4</div>
+        <button class="nav-btn" id="btn-next" onclick="nextSlide()">Trang Sau ➡️</button>
+    </div>
+
+</div>
+
+<script>
+    // --- ĐIỀU KHIỂN SLIDE TRÌNH CHIẾU ---
+    let currentSlide = 1;
+    const totalSlides = 4;
+
+    function updateSlides() {
+        // Ẩn tất cả slide
+        for (let i = 1; i <= totalSlides; i++) {
+            document.getElementById('slide-' + i).classList.remove('active');
+        }
+        // Hiện slide hiện tại
+        document.getElementById('slide-' + currentSlide).classList.add('active');
+        
+        // Cập nhật số trang
+        document.getElementById('slide-indicator').innerText = `Trang ${currentSlide} / ${totalSlides}`;
+        
+        // Bật/tắt nút Prev, Next
+        document.getElementById('btn-prev').disabled = (currentSlide === 1);
+        document.getElementById('btn-next').disabled = (currentSlide === totalSlides);
+    }
+
+    function nextSlide() {
+        if (currentSlide < totalSlides) {
+            currentSlide++;
+            updateSlides();
+        }
+    }
+
+    function prevSlide() {
+        if (currentSlide > 1) {
+            currentSlide--;
+            updateSlides();
+        }
+    }
+
+    // Lắng nghe phím mũi tên Trái/Phải trên bàn phím để chuyển slide
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') nextSlide();
+        if (e.key === 'ArrowLeft' || e.key === 'PageUp') prevSlide();
+    });
+
+    // Khởi tạo hiển thị ban đầu
+    document.addEventListener("DOMContentLoaded", () => {
+        updateSlides();
+    });
+
+
+    // --- HỆ THỐNG KIỂM TRA ĐÁP ÁN ---
+
+    // Xử lý khi gõ phím Enter
+    function handleEnter(event, inputId, expectedValue) {
+        if (event.key === 'Enter') {
+            checkAns(inputId, expectedValue);
+        }
+    }
+
+    // Nút "Kiểm tra": Đánh giá giá trị người dùng vừa gõ
+    function checkAns(inputId, expectedValue) {
+        let inputEl = document.getElementById(inputId);
+        // Chuyển dấu phẩy (Việt Nam) thành dấu chấm để JS so sánh
+        let rawValue = inputEl.value.trim().replace(',', '.');
+        let val = parseFloat(rawValue);
+
+        // Reset màu sắc
+        inputEl.classList.remove('wrong', 'correct');
+
+        if (isNaN(val)) {
+            inputEl.classList.add('wrong');
+            return;
+        }
+
+        // Kiểm tra sai số cho phép của máy tính (0.001)
+        if (Math.abs(val - expectedValue) < 0.001) {
+            inputEl.classList.add('correct');
+        } else {
+            inputEl.classList.add('wrong');
+        }
+    }
+
+    // Nút "Hiện Đ.Án": Tự động điền chuỗi đáp án chính xác và chuyển xanh
+    function showAns(inputId, expectedString) {
+        let inputEl = document.getElementById(inputId);
+        inputEl.value = expectedString;
+        inputEl.classList.remove('wrong');
+        inputEl.classList.add('correct');
+    }
+</script>
+</body>
+</html>
